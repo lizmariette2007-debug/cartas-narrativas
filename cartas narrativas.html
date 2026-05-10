@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cartas Narrativas</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #f6f1ff, #e0f2fe);
+      color: #2d2d2d;
+    }
+    .container { max-width: 1050px; margin: 30px auto; padding: 25px; }
+    .header {
+      background: #ffffff; padding: 25px; border-radius: 25px; text-align: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.12); margin-bottom: 25px;
+    }
+    h1 { margin: 0; color: #6d5bd0; font-size: 38px; }
+    .subtitle {
+      margin-top: 10px; background: #d7fbe8; padding: 12px;
+      border-radius: 15px; font-weight: bold;
+    }
+    .info-box {
+      background: #fff7cc; padding: 18px; border-radius: 20px; margin-bottom: 25px;
+      line-height: 1.6; box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    .game-area { display: grid; grid-template-columns: 1fr 1.4fr; gap: 22px; }
+    .card-panel, .answers-panel, .story-panel {
+      background: #ffffff; padding: 22px; border-radius: 24px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.1);
+    }
+    .verb-card {
+      background: #f8c8dc; border-radius: 22px; padding: 35px 20px; text-align: center;
+      min-height: 220px; display: flex; flex-direction: column; justify-content: center;
+      border: 3px dashed #ffffff;
+    }
+    .verb-card h2 { margin: 0; font-size: 22px; color: #5d4ea2; }
+    .verb {
+      font-size: 48px; font-weight: bold; color: #2d2d2d;
+      margin: 18px 0; text-transform: uppercase;
+    }
+    .small-text { color: #555; font-size: 15px; }
+    button {
+      border: none; padding: 13px 18px; border-radius: 14px; background: #c4b5fd;
+      color: #1f1f1f; font-weight: bold; cursor: pointer; transition: 0.2s;
+      margin-top: 14px; font-size: 15px;
+    }
+    button:hover { transform: scale(1.04); background: #a78bfa; }
+    .secondary-btn { background: #bae6fd; }
+    .danger-btn { background: #fecdd3; }
+    label {
+      display: block; margin-top: 14px; font-weight: bold; color: #4b3f8f;
+    }
+    input, textarea {
+      width: 100%; padding: 12px; margin-top: 6px; border: 2px solid #d8b4fe;
+      border-radius: 14px; font-size: 15px; font-family: Arial, sans-serif; outline: none;
+    }
+    input:focus, textarea:focus { border-color: #8b5cf6; background: #faf5ff; }
+    textarea { min-height: 90px; resize: vertical; }
+    .story-panel { margin-top: 22px; }
+    .used-verbs {
+      background: #dcfce7; padding: 14px; border-radius: 16px; margin-top: 15px; line-height: 1.6;
+    }
+    .result {
+      margin-top: 18px; padding: 16px; background: #e0f2fe;
+      border-radius: 16px; font-weight: bold; line-height: 1.6;
+    }
+    .pill {
+      display: inline-block; background: #fff7cc; padding: 7px 11px;
+      margin: 5px; border-radius: 20px; font-weight: bold;
+    }
+    .footer-note {
+      margin-top: 20px; text-align: center; background: #ffffff;
+      padding: 16px; border-radius: 18px; color: #555;
+    }
+    @media (max-width: 850px) {
+      .game-area { grid-template-columns: 1fr; }
+      h1 { font-size: 30px; }
+      .verb { font-size: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Cartas Narrativas</h1>
+      <div class="subtitle">Juego interactivo para trabajar gramática, sintaxis y creación de oraciones</div>
+    </div>
+
+    <div class="info-box">
+      <strong>Objetivo:</strong> estimular la gramática y la sintaxis mediante la conjugación de verbos y la construcción de oraciones con sentido, fortaleciendo el uso correcto de las reglas del lenguaje.
+      <br><br>
+      <strong>Instrucción:</strong> selecciona una carta, conjuga el verbo en pasado, presente y futuro, escribe una oración con cada tiempo verbal y luego crea una historia breve usando varios verbos trabajados.
+    </div>
+
+    <div class="game-area">
+      <div class="card-panel">
+        <div class="verb-card">
+          <h2>Verbo en infinitivo</h2>
+          <div id="verb" class="verb">LEER</div>
+          <div class="small-text">Usa este verbo para completar la actividad.</div>
+        </div>
+
+        <button onclick="newCard()">Sacar nueva carta</button>
+        <button class="secondary-btn" onclick="saveVerb()">Guardar verbo trabajado</button>
+        <button class="danger-btn" onclick="resetGame()">Reiniciar juego</button>
+
+        <div class="used-verbs">
+          <strong>Verbos trabajados:</strong>
+          <div id="usedVerbs">Todavía no has guardado verbos.</div>
+        </div>
+      </div>
+
+      <div class="answers-panel">
+        <h2>Conjugación y oraciones</h2>
+
+        <label>Pasado</label>
+        <input id="past" placeholder="Ejemplo: leí" />
+        <textarea id="pastSentence" placeholder="Escribe una oración en pasado..."></textarea>
+
+        <label>Presente</label>
+        <input id="present" placeholder="Ejemplo: leo" />
+        <textarea id="presentSentence" placeholder="Escribe una oración en presente..."></textarea>
+
+        <label>Futuro</label>
+        <input id="future" placeholder="Ejemplo: leeré" />
+        <textarea id="futureSentence" placeholder="Escribe una oración en futuro..."></textarea>
+
+        <button onclick="checkActivity()">Revisar actividad</button>
+
+        <div id="result" class="result">
+          Completa los espacios y presiona “Revisar actividad”.
+        </div>
+      </div>
+    </div>
+
+    <div class="story-panel">
+      <h2>Historia breve</h2>
+      <p>Cuando tengas al menos cinco verbos trabajados, escribe una historia corta usándolos.</p>
+      <textarea id="story" placeholder="Escribe aquí tu historia breve..."></textarea>
+      <button onclick="checkStory()">Revisar historia</button>
+      <div id="storyResult" class="result">Tu historia aparecerá revisada aquí.</div>
+    </div>
+
+    <div class="footer-note">
+      Esta actividad ayuda a organizar ideas, usar tiempos verbales y construir oraciones coherentes.
+    </div>
+  </div>
+
+  <script>
+    const verbs = ["leer", "caminar", "estudiar", "correr", "escribir", "jugar", "comer", "vivir", "bailar", "cantar", "dibujar", "pensar", "viajar", "aprender", "trabajar", "mirar", "escuchar", "hablar", "ayudar", "crear"];
+    let currentVerb = "leer";
+    let usedVerbs = [];
+
+    function newCard() {
+      let randomVerb;
+      do {
+        randomVerb = verbs[Math.floor(Math.random() * verbs.length)];
+      } while (randomVerb === currentVerb);
+
+      currentVerb = randomVerb;
+      document.getElementById("verb").textContent = currentVerb.toUpperCase();
+      clearInputs();
+      document.getElementById("result").textContent = "Nueva carta seleccionada. Completa la conjugación y las oraciones.";
+    }
+
+    function clearInputs() {
+      document.getElementById("past").value = "";
+      document.getElementById("present").value = "";
+      document.getElementById("future").value = "";
+      document.getElementById("pastSentence").value = "";
+      document.getElementById("presentSentence").value = "";
+      document.getElementById("futureSentence").value = "";
+    }
+
+    function saveVerb() {
+      if (!usedVerbs.includes(currentVerb)) {
+        usedVerbs.push(currentVerb);
+      }
+      updateUsedVerbs();
+    }
+
+    function updateUsedVerbs() {
+      const area = document.getElementById("usedVerbs");
+      if (usedVerbs.length === 0) {
+        area.textContent = "Todavía no has guardado verbos.";
+        return;
+      }
+      area.innerHTML = usedVerbs.map(v => `<span class="pill">${v}</span>`).join(" ");
+    }
+
+    function checkActivity() {
+      const fields = [
+        document.getElementById("past").value.trim(),
+        document.getElementById("present").value.trim(),
+        document.getElementById("future").value.trim(),
+        document.getElementById("pastSentence").value.trim(),
+        document.getElementById("presentSentence").value.trim(),
+        document.getElementById("futureSentence").value.trim()
+      ];
+
+      const completed = fields.filter(field => field.length > 0).length;
+      const result = document.getElementById("result");
+
+      if (completed < 6) {
+        result.innerHTML = `Te faltan espacios por completar. Has completado ${completed} de 6 partes.`;
+      } else {
+        result.innerHTML = `¡Muy bien! Trabajaste el verbo <strong>${currentVerb}</strong> en pasado, presente y futuro. Ahora puedes guardar este verbo y sacar una nueva carta.`;
+        saveVerb();
+      }
+    }
+
+    function checkStory() {
+      const story = document.getElementById("story").value.trim().toLowerCase();
+      const storyResult = document.getElementById("storyResult");
+
+      if (usedVerbs.length < 5) {
+        storyResult.innerHTML = "Primero debes guardar al menos cinco verbos trabajados.";
+        return;
+      }
+
+      if (story.length < 40) {
+        storyResult.innerHTML = "La historia está muy corta. Intenta escribir más ideas.";
+        return;
+      }
+
+      let verbsFound = usedVerbs.filter(v => story.includes(v.toLowerCase()));
+
+      storyResult.innerHTML = `
+        Historia escrita correctamente.<br>
+        Verbos guardados: ${usedVerbs.length}<br>
+        Verbos encontrados literalmente en la historia: ${verbsFound.length}<br>
+        Recuerda revisar que tus oraciones tengan orden, sentido y buena gramática.
+      `;
+    }
+
+    function resetGame() {
+      currentVerb = "leer";
+      usedVerbs = [];
+      document.getElementById("verb").textContent = "LEER";
+      document.getElementById("story").value = "";
+      document.getElementById("result").textContent = "Completa los espacios y presiona “Revisar actividad”.";
+      document.getElementById("storyResult").textContent = "Tu historia aparecerá revisada aquí.";
+      clearInputs();
+      updateUsedVerbs();
+    }
+  </script>
+</body>
+</html>
